@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xsukax URL Image Hosting</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 24px; line-height: 1.5; }
+        .container { max-width: 1200px; margin: 0 auto; background: #161b22; border: 1px solid #30363d; border-radius: 6px; }
+        .header { padding: 16px 24px; border-bottom: 1px solid #30363d; background: #0d1117; }
+        .header-title { font-size: 24px; font-weight: 600; color: #e6edf3; margin-bottom: 4px; }
+        .header-subtitle { font-size: 14px; color: #7d8590; }
+        .content { padding: 24px; }
+        .section { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 24px; margin-bottom: 16px; }
+        .section-header { font-size: 16px; font-weight: 600; color: #e6edf3; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #21262d; }
+        .upload-area { border: 2px dashed #30363d; border-radius: 6px; padding: 48px 24px; text-align: center; background: #161b22; transition: all 0.2s; }
+        .upload-area.dragover { border-color: #1f6feb; background: #0d1117; border-style: solid; }
+        .upload-icon { width: 64px; height: 64px; margin: 0 auto 16px; background: #21262d; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .upload-title { font-size: 16px; font-weight: 500; color: #e6edf3; margin-bottom: 4px; }
+        .upload-description { font-size: 13px; color: #7d8590; margin-bottom: 16px; }
+        .file-input { display: none; }
+        .btn { background: #238636; color: #ffffff; border: 1px solid rgba(240,246,252,0.1); padding: 5px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-block; text-decoration: none; line-height: 20px; }
+        .btn:hover { background: #2ea043; }
+        .btn:active { background: #238636; }
+        .btn-primary { background: #1f6feb; border-color: rgba(240,246,252,0.1); }
+        .btn-primary:hover { background: #388bfd; }
+        .btn-secondary { background: #21262d; color: #c9d1d9; border-color: rgba(240,246,252,0.1); }
+        .btn-secondary:hover { background: #30363d; border-color: #8b949e; }
+        .result-section { display: none; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 14px; font-weight: 600; color: #e6edf3; margin-bottom: 8px; }
+        .form-control { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #e6edf3; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; line-height: 20px; resize: none; height: 120px; overflow-y: auto; }
+        .form-control:focus { outline: none; border-color: #1f6feb; box-shadow: 0 0 0 3px rgba(31,111,235,0.3); }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .info-box { background: rgba(31,111,235,0.15); border: 1px solid rgba(31,111,235,0.3); border-radius: 6px; padding: 12px; margin-bottom: 16px; font-size: 13px; color: #79c0ff; }
+        .info-box strong { color: #e6edf3; }
+        .counter { color: #7d8590; font-size: 12px; margin-top: 4px; display: block; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .view-container { text-align: center; }
+        .view-image { max-width: 100%; max-height: 600px; border-radius: 6px; border: 1px solid #30363d; margin: 20px 0; }
+        .metadata-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .metadata-table td { padding: 8px 12px; border-top: 1px solid #21262d; font-size: 14px; }
+        .metadata-table td:first-child { color: #7d8590; font-weight: 500; width: 140px; }
+        .metadata-table td:last-child { color: #e6edf3; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+        .metadata-table tr:first-child td { border-top: none; }
+        .footer { text-align: center; padding: 16px; color: #7d8590; font-size: 12px; border-top: 1px solid #21262d; }
+        .footer-link { color: #539bf5; text-decoration: none; }
+        .footer-link:hover { text-decoration: underline; }
+        .alert { position: fixed; top: 16px; right: 16px; max-width: 450px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 16px; display: none; align-items: flex-start; gap: 12px; box-shadow: 0 8px 24px rgba(1,4,9,0.5); z-index: 1000; animation: slideIn 0.2s ease; }
+        .alert.show { display: flex; }
+        .alert.success { border-left: 3px solid #238636; }
+        .alert.error { border-left: 3px solid #da3633; }
+        .alert.info { border-left: 3px solid #1f6feb; }
+        .alert-icon { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; margin-top: 2px; }
+        .alert.success .alert-icon { background: #238636; color: #ffffff; }
+        .alert.error .alert-icon { background: #da3633; color: #ffffff; }
+        .alert.info .alert-icon { background: #1f6feb; color: #ffffff; }
+        .alert-content { flex: 1; }
+        .alert-title { font-size: 14px; font-weight: 600; color: #e6edf3; margin-bottom: 2px; }
+        .alert-message { font-size: 13px; color: #7d8590; }
+        .badge { display: inline-block; padding: 0 7px; font-size: 12px; font-weight: 500; line-height: 18px; border-radius: 12px; background: #238636; color: #ffffff; margin-left: 8px; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { body { padding: 16px; } .content { padding: 16px; } .section { padding: 16px; } .upload-area { padding: 32px 16px; } .btn-group { flex-direction: column; } .btn { width: 100%; } .metadata-table td:first-child { width: 100px; font-size: 12px; } .alert { max-width: calc(100vw - 32px); } }
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 6px; border: 3px solid #0d1117; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">📦 xsukax URL Image Hosting</div>
+            <div class="header-subtitle">Generate base64 data URLs for direct image embedding • No server required • Privacy-first</div>
+        </div>
+        
+        <div class="content">
+            <!-- Upload Page -->
+            <div id="uploadPage" class="page active">
+                <div class="section">
+                    <div class="section-header">Upload Image</div>
+                    
+                    <div class="upload-area" id="uploadZone">
+                        <div class="upload-icon">📤</div>
+                        <div class="upload-title">Drag and drop your image here</div>
+                        <div class="upload-description">PNG, JPG, GIF, WebP up to 1 MB</div>
+                        <input type="file" id="fileInput" class="file-input" accept="image/*">
+                        <button class="btn btn-primary" id="chooseFileBtn">Choose file</button>
+                    </div>
+                </div>
+                
+                <div class="section result-section" id="resultSection">
+                    <div class="section-header">
+                        Base64 Image URL Generated
+                        <span class="badge">✓ Ready</span>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 How to use:</strong> Copy the complete base64 data URL below and paste it anywhere you need an image URL (HTML, CSS, Markdown, forums, etc.). It works exactly like a regular image URL.
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            🔗 Base64 Data URL (Complete code - ready to embed)
+                        </label>
+                        <textarea class="form-control" id="imageUrl" readonly spellcheck="false"></textarea>
+                        <span class="counter" id="urlCounter"></span>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="viewImageBtn">
+                            👁️ View Image in New Tab
+                        </button>
+                        <button class="btn btn-secondary" id="openViewPageBtn">
+                            🔗 Open in New Tab
+                        </button>
+                        <button class="btn btn-secondary" id="downloadBtn">
+                            💾 Download Image
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            ↺ Upload New Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- View Page -->
+            <div id="viewPage" class="page">
+                <div class="section">
+                    <div class="section-header">Image Viewer</div>
+                    
+                    <div class="view-container">
+                        <img id="viewImage" class="view-image" alt="Uploaded Image">
+                    </div>
+                    
+                    <div class="section-header" style="margin-top: 24px;">Image Details</div>
+                    <table class="metadata-table">
+                        <tr>
+                            <td>📄 Filename</td>
+                            <td id="viewFilename">-</td>
+                        </tr>
+                        <tr>
+                            <td>📦 File Size</td>
+                            <td id="viewSize">-</td>
+                        </tr>
+                        <tr>
+                            <td>🖼️ Dimensions</td>
+                            <td id="viewDimensions">-</td>
+                        </tr>
+                        <tr>
+                            <td>🎨 Format</td>
+                            <td id="viewFormat">-</td>
+                        </tr>
+                        <tr>
+                            <td>📊 URL Size</td>
+                            <td id="viewUrlSize">-</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="btn-group" style="margin-top: 24px;">
+                        <button class="btn btn-primary" id="downloadViewBtn">
+                            💾 Download Image
+                        </button>
+                        <button class="btn btn-secondary" id="backBtn">
+                            ⬅️ Back to Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div>Created by <a href="https://github.com/xsukax" class="footer-link" target="_blank">xsukax</a></div>
+            <div style="margin-top: 4px;">All processing happens in your browser • Your images never leave your device</div>
+        </div>
+    </div>
+    
+    <div id="alert" class="alert">
+        <div class="alert-icon"></div>
+        <div class="alert-content">
+            <div class="alert-title" id="alertTitle"></div>
+            <div class="alert-message" id="alertMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+        
+        // Constants
+        const MAX_SIZE = 1 * 1024 * 1024; // 1 MB
+        
+        // State
+        let currentImageData = null;
+        let currentFilename = '';
+        let currentFileSize = 0;
+        let currentFileType = '';
+        
+        // DOM Elements
+        const elements = {
+            uploadZone: document.getElementById('uploadZone'),
+            fileInput: document.getElementById('fileInput'),
+            chooseFileBtn: document.getElementById('chooseFileBtn'),
+            resultSection: document.getElementById('resultSection'),
+            imageUrl: document.getElementById('imageUrl'),
+            urlCounter: document.getElementById('urlCounter'),
+            viewImageBtn: document.getElementById('viewImageBtn'),
+            openViewPageBtn: document.getElementById('openViewPageBtn'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            uploadPage: document.getElementById('uploadPage'),
+            viewPage: document.getElementById('viewPage'),
+            viewImage: document.getElementById('viewImage'),
+            viewFilename: document.getElementById('viewFilename'),
+            viewSize: document.getElementById('viewSize'),
+            viewDimensions: document.getElementById('viewDimensions'),
+            viewFormat: document.getElementById('viewFormat'),
+            viewUrlSize: document.getElementById('viewUrlSize'),
+            downloadViewBtn: document.getElementById('downloadViewBtn'),
+            backBtn: document.getElementById('backBtn'),
+            alert: document.getElementById('alert'),
+            alertTitle: document.getElementById('alertTitle'),
+            alertMessage: document.getElementById('alertMessage')
+        };
+        
+        // Initialize app
+        function init() {
+            checkUrlHash();
+            setupEventListeners();
+        }
+        
+        // Check URL hash
+        function checkUrlHash() {
+            const hash = window.location.hash.substring(1);
+            if (hash && hash.startsWith('view:')) {
+                try {
+                    const decoded = decodeURIComponent(hash.substring(5));
+                    const metadata = JSON.parse(decoded);
+                    
+                    // Set current state if metadata includes it
+                    if (metadata.filename) {
+                        currentFilename = metadata.filename;
+                        currentFileSize = metadata.size || 0;
+                        currentFileType = metadata.type || '';
+                        currentImageData = metadata.data;
+                    }
+                    
+                    showViewPage(metadata.data || decoded);
+                } catch (error) {
+                    showAlert('Error', 'Invalid URL hash', 'error');
+                    console.error('Hash parse error:', error);
+                }
+            }
+        }
+        
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Choose file button - direct click
+            elements.chooseFileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                elements.fileInput.click();
+            });
+            
+            // File input change
+            elements.fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    handleFile(file);
+                }
+            });
+            
+            // Drag and drop on upload zone
+            elements.uploadZone.addEventListener('dragenter', handleDragEnter);
+            elements.uploadZone.addEventListener('dragover', handleDragOver);
+            elements.uploadZone.addEventListener('dragleave', handleDragLeave);
+            elements.uploadZone.addEventListener('drop', handleDrop);
+            
+            // Result section buttons
+            elements.viewImageBtn.addEventListener('click', viewImageInNewTab);
+            elements.openViewPageBtn.addEventListener('click', openViewPageInNewTab);
+            elements.downloadBtn.addEventListener('click', downloadImage);
+            elements.resetBtn.addEventListener('click', resetUpload);
+            
+            // View page buttons
+            elements.downloadViewBtn.addEventListener('click', downloadImageFromView);
+            elements.backBtn.addEventListener('click', goBackToUpload);
+        }
+        
+        // Drag and drop handlers
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            elements.uploadZone.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.target === elements.uploadZone) {
+                elements.uploadZone.classList.remove('dragover');
+            }
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            elements.uploadZone.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+        
+        // Handle file processing
+        async function handleFile(file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showAlert('Invalid File', 'Please select a valid image file (PNG, JPG, GIF, WebP)', 'error');
+                return;
+            }
+            
+            // Validate file size
+            if (file.size > MAX_SIZE) {
+                showAlert('File Too Large', `Maximum size is 1 MB. Your file is ${formatBytes(file.size)}`, 'error');
+                return;
+            }
+            
+            try {
+                const base64 = await fileToBase64(file);
+                
+                // Store data
+                currentImageData = base64;
+                currentFilename = file.name;
+                currentFileSize = file.size;
+                currentFileType = file.type;
+                
+                // Display result
+                displayResult(base64);
+                
+                showAlert('Success', 'Base64 data URL generated successfully', 'success');
+            } catch (error) {
+                showAlert('Processing Error', 'Failed to process the image', 'error');
+                console.error('File processing error:', error);
+            }
+        }
+        
+        // Convert file to base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Failed to read file'));
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Display result
+        function displayResult(dataUrl) {
+            // Store the base64 data URL in textarea (for direct embedding)
+            elements.imageUrl.value = dataUrl;
+            elements.imageUrl.scrollTop = 0;
+            
+            const charCount = dataUrl.length;
+            const kbSize = (charCount / 1024).toFixed(2);
+            elements.urlCounter.textContent = `📊 ${charCount.toLocaleString()} characters • ${kbSize} KB • Complete base64 data URL`;
+            
+            elements.resultSection.style.display = 'block';
+        }
+        
+        // View image in new tab (image only)
+        function viewImageInNewTab() {
+            const dataUrl = currentImageData || elements.imageUrl.value;
+            if (!dataUrl) {
+                showAlert('Error', 'No image data available', 'error');
+                return;
+            }
+            
+            // Create a new window with the image
+            const newWindow = window.open('', '_blank');
+            if (newWindow) {
+                newWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>${currentFilename || 'Image'}</title>
+                        <style>
+                            body {
+                                margin: 0;
+                                padding: 0;
+                                display: flex;
+                                justify-content: center;
+                                align-items: center;
+                                min-height: 100vh;
+                                background: #0d1117;
+                            }
+                            img {
+                                max-width: 100%;
+                                max-height: 100vh;
+                                display: block;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <img src="${dataUrl}" alt="${currentFilename || 'Image'}">
+                    </body>
+                    </html>
+                `);
+                newWindow.document.close();
+            } else {
+                showAlert('Blocked', 'Please allow pop-ups for this site', 'error');
+            }
+        }
+        
+        // Open view page in new tab
+        function openViewPageInNewTab() {
+            const dataUrl = currentImageData || elements.imageUrl.value;
+            if (!dataUrl) {
+                showAlert('Error', 'No image data available', 'error');
+                return;
+            }
+            
+            // Create metadata object
+            const metadata = {
+                data: dataUrl,
+                filename: currentFilename,
+                size: currentFileSize,
+                type: currentFileType
+            };
+            
+            const currentUrl = window.location.href.split('#')[0];
+            const viewUrl = currentUrl + '#view:' + encodeURIComponent(JSON.stringify(metadata));
+            window.open(viewUrl, '_blank');
+        }
+        
+        // Download image
+        function downloadImage() {
+            if (!currentImageData) return;
+            
+            const link = document.createElement('a');
+            link.href = currentImageData;
+            link.download = currentFilename || 'image.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert('Download Started', 'Image download initiated', 'success');
+        }
+        
+        // Reset upload
+        function resetUpload() {
+            elements.fileInput.value = '';
+            elements.resultSection.style.display = 'none';
+            currentImageData = null;
+            currentFilename = '';
+            currentFileSize = 0;
+            currentFileType = '';
+        }
+        
+        // Show view page
+        function showViewPage(dataUrl) {
+            elements.uploadPage.classList.remove('active');
+            elements.viewPage.classList.add('active');
+            
+            elements.viewImage.src = dataUrl;
+            
+            elements.viewImage.onload = () => {
+                elements.viewDimensions.textContent = `${elements.viewImage.naturalWidth} × ${elements.viewImage.naturalHeight} px`;
+            };
+            
+            // Extract metadata from data URL
+            const mimeMatch = dataUrl.match(/^data:([^;]+);/);
+            const mimeType = mimeMatch ? mimeMatch[1] : 'unknown';
+            const format = mimeType.split('/')[1] || 'unknown';
+            
+            // Calculate approximate file size from base64 string
+            const base64Data = dataUrl.split(',')[1] || '';
+            const base64Length = base64Data.length;
+            const padding = (base64Data.match(/=/g) || []).length;
+            const fileSize = (base64Length * 3 / 4) - padding;
+            
+            // Use stored metadata if available, otherwise calculate from data URL
+            if (currentFilename) {
+                elements.viewFilename.textContent = currentFilename;
+                elements.viewSize.textContent = formatBytes(currentFileSize || fileSize);
+                elements.viewFormat.textContent = (currentFileType ? currentFileType.split('/')[1] : format).toUpperCase();
+            } else {
+                elements.viewFilename.textContent = `image.${format.toLowerCase()}`;
+                elements.viewSize.textContent = formatBytes(fileSize);
+                elements.viewFormat.textContent = format.toUpperCase();
+            }
+            
+            elements.viewUrlSize.textContent = `${(dataUrl.length / 1024).toFixed(2)} KB`;
+        }
+        
+        // Download from view page
+        function downloadImageFromView() {
+            const link = document.createElement('a');
+            link.href = elements.viewImage.src;
+            
+            // Use current filename or extract from view page display
+            const filename = currentFilename || elements.viewFilename.textContent || 'image.png';
+            link.download = filename;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert('Download Started', 'Image download initiated', 'success');
+        }
+        
+        // Go back to upload
+        function goBackToUpload() {
+            window.location.hash = '';
+            elements.viewPage.classList.remove('active');
+            elements.uploadPage.classList.add('active');
+        }
+        
+        // Format bytes
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Show alert
+        function showAlert(title, message, type = 'info') {
+            elements.alertTitle.textContent = title;
+            elements.alertMessage.textContent = message;
+            
+            elements.alert.className = `alert ${type}`;
+            
+            const icon = elements.alert.querySelector('.alert-icon');
+            if (type === 'success') icon.textContent = '✓';
+            else if (type === 'error') icon.textContent = '✕';
+            else icon.textContent = 'ℹ';
+            
+            elements.alert.classList.add('show');
+            
+            setTimeout(() => {
+                elements.alert.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Start app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
